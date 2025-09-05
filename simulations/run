@@ -1,0 +1,4 @@
+#!/bin/sh
+cd `dirname $0`
+../src/simulationiot -n .:../src $*
+# for shared lib, use: opp_run -l ../src/simulationiot -n .:../src $*
