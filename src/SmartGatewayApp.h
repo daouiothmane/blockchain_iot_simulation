@@ -81,6 +81,9 @@ private:
     // Attack detection
     void detectFloodAttack(const std::string& source, double rate);
     void detectSpoofingAttack(const std::string& source, const std::string& identity);
+    void detectEavesdroppingAttack(const std::string& source, const std::string& target);
+    void detectMITMAttack(const std::string& source, const std::string& target);
+    void detectReplayAttack(const std::string& source, const std::string& target);
     void updateTrafficStatistics(const std::string& source, double rate);
     
     // Security processing

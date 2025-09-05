@@ -15,7 +15,14 @@ AttackerApp::AttackerApp() :
     floodTimer(nullptr),
     spoofingTimer(nullptr),
     sniffingTimer(nullptr),
+    eavesdroppingTimer(nullptr),
+    mitmTimer(nullptr),
+    replayTimer(nullptr),
     sniffedPackets(0),
+    eavesdroppedPackets(0),
+    mitmPacketsIntercepted(0),
+    mitmPacketsModified(0),
+    replayedPackets(0),
     rng(std::random_device{}()),
     attackDistribution(0.0, 1.0)
 {
@@ -27,9 +34,24 @@ AttackerApp::~AttackerApp()
     cancelAndDelete(floodTimer);
     cancelAndDelete(spoofingTimer);
     cancelAndDelete(sniffingTimer);
+    cancelAndDelete(eavesdroppingTimer);
+    cancelAndDelete(mitmTimer);
+    cancelAndDelete(replayTimer);
     
     // Clean up intercepted data
     for (auto data : interceptedData) {
+        delete data;
+    }
+    for (auto data : eavesdroppedData) {
+        delete data;
+    }
+    for (auto data : mitmInterceptedData) {
+        delete data;
+    }
+    for (auto data : mitmModifiedData) {
+        delete data;
+    }
+    for (auto data : replayedData) {
         delete data;
     }
 }
@@ -47,6 +69,21 @@ void AttackerApp::initialize()
     spoofingInterval = par("spoofingInterval").doubleValue();
     passiveSniffing = par("passiveSniffing").boolValue();
     activeSniffing = par("activeSniffing").boolValue();
+    
+    // Eavesdropping configuration
+    eavesdroppingTarget = par("eavesdroppingTarget").stringValue();
+    eavesdroppingInterval = par("eavesdroppingInterval").doubleValue();
+    
+    // MITM configuration
+    mitmTarget = par("mitmTarget").stringValue();
+    mitmInterception = par("mitmInterception").boolValue();
+    mitmModification = par("mitmModification").boolValue();
+    mitmRelay = par("mitmRelay").boolValue();
+    
+    // Replay configuration
+    replayDelay = par("replayDelay").doubleValue();
+    replayCount = par("replayCount").intValue();
+    replayTarget = par("replayTarget").stringValue();
     
     // Initialize statistics
     attackSuccessRate.setName("attackSuccessRate");
@@ -85,6 +122,15 @@ void AttackerApp::handleMessage(cMessage* msg)
     else if (msg == sniffingTimer) {
         handleSniffingTimer();
     }
+    else if (msg == eavesdroppingTimer) {
+        handleEavesdroppingTimer();
+    }
+    else if (msg == mitmTimer) {
+        handleMITMTimer();
+    }
+    else if (msg == replayTimer) {
+        handleReplayTimer();
+    }
     else if (dynamic_cast<IoTData*>(msg)) {
         // Handle intercepted IoT data
         IoTData* data = check_and_cast<IoTData*>(msg);
@@ -120,6 +166,15 @@ void AttackerApp::handleAttackTimer()
     else if (attackType == "sniffing") {
         launchSniffingAttack();
     }
+    else if (attackType == "eavesdropping") {
+        launchEavesdroppingAttack();
+    }
+    else if (attackType == "mitm") {
+        launchMITMAttack();
+    }
+    else if (attackType == "replay") {
+        launchReplayAttack();
+    }
     else if (attackType == "combined") {
         launchCombinedAttack();
     }
@@ -149,6 +204,30 @@ void AttackerApp::handleSniffingTimer()
     if (attackActive) {
         launchSniffingAttack();
         scheduleAt(simTime() + 1.0, sniffingTimer);
+    }
+}
+
+void AttackerApp::handleEavesdroppingTimer()
+{
+    if (attackActive) {
+        launchEavesdroppingAttack();
+        scheduleAt(simTime() + eavesdroppingInterval, eavesdroppingTimer);
+    }
+}
+
+void AttackerApp::handleMITMTimer()
+{
+    if (attackActive) {
+        launchMITMAttack();
+        scheduleAt(simTime() + 5.0, mitmTimer);
+    }
+}
+
+void AttackerApp::handleReplayTimer()
+{
+    if (attackActive) {
+        launchReplayAttack();
+        scheduleAt(simTime() + replayDelay, replayTimer);
     }
 }
 
@@ -190,12 +269,59 @@ void AttackerApp::launchSniffingAttack()
     EV << "Launched sniffing attack (passive: " << passiveSniffing << ", active: " << activeSniffing << ")" << endl;
 }
 
+void AttackerApp::launchEavesdroppingAttack()
+{
+    AttackMessage* attack = createAttackMessage("eavesdropping");
+    attack->setEavesdroppingTarget(eavesdroppingTarget.c_str());
+    attack->setEavesdroppingInterval(eavesdroppingInterval);
+    attack->setDataIntercepted(false);
+    
+    sendAttackPacket(attack);
+    
+    EV << "Launched eavesdropping attack targeting: " << eavesdroppingTarget << endl;
+}
+
+void AttackerApp::launchMITMAttack()
+{
+    AttackMessage* attack = createAttackMessage("mitm");
+    attack->setMitmTarget(mitmTarget.c_str());
+    attack->setMitmInterception(mitmInterception);
+    attack->setMitmModification(mitmModification);
+    attack->setMitmRelay(mitmRelay);
+    attack->setMitmPacketsIntercepted(0);
+    attack->setMitmPacketsModified(0);
+    
+    sendAttackPacket(attack);
+    
+    EV << "Launched MITM attack targeting: " << mitmTarget << 
+        " (intercept: " << mitmInterception << ", modify: " << mitmModification << 
+        ", relay: " << mitmRelay << ")" << endl;
+}
+
+void AttackerApp::launchReplayAttack()
+{
+    AttackMessage* attack = createAttackMessage("replay");
+    attack->setReplayDelay(replayDelay);
+    attack->setReplayCount(replayCount);
+    attack->setReplayTarget(replayTarget.c_str());
+    attack->setReplaySuccessful(false);
+    attack->setReplayedPackets(0);
+    
+    sendAttackPacket(attack);
+    
+    EV << "Launched replay attack targeting: " << replayTarget << 
+        " (delay: " << replayDelay << "s, count: " << replayCount << ")" << endl;
+}
+
 void AttackerApp::launchCombinedAttack()
 {
     // Launch all attack types simultaneously
     launchUDPFlood();
     launchSpoofingAttack();
     launchSniffingAttack();
+    launchEavesdroppingAttack();
+    launchMITMAttack();
+    launchReplayAttack();
 }
 
 AttackMessage* AttackerApp::createAttackMessage(const std::string& type)
@@ -249,6 +375,15 @@ bool AttackerApp::isAttackSuccessful(AttackMessage* attack)
     else if (attack->getAttackType() == "sniffing") {
         successProbability = 0.8; // 80% success rate for sniffing
     }
+    else if (attack->getAttackType() == "eavesdropping") {
+        successProbability = 0.9; // 90% success rate for eavesdropping
+    }
+    else if (attack->getAttackType() == "mitm") {
+        successProbability = 0.6; // 60% success rate for MITM
+    }
+    else if (attack->getAttackType() == "replay") {
+        successProbability = 0.7; // 70% success rate for replay
+    }
     
     return attackDistribution(rng) < successProbability;
 }
@@ -284,4 +419,8 @@ void AttackerApp::finish()
     EV << "  Successful attacks: " << successfulAttacks.dbl() << endl;
     EV << "  Attack success rate: " << finalSuccessRate << "%" << endl;
     EV << "  Packets sniffed: " << sniffedPackets << endl;
+    EV << "  Packets eavesdropped: " << eavesdroppedPackets << endl;
+    EV << "  MITM packets intercepted: " << mitmPacketsIntercepted << endl;
+    EV << "  MITM packets modified: " << mitmPacketsModified << endl;
+    EV << "  Packets replayed: " << replayedPackets << endl;
 }

@@ -39,7 +39,7 @@ if exist "results/TraditionalSecurity_Attack2_Spoofing-0.vec" (
     echo    ✗ Traditional Security Spoofing Attack failed
 )
 
-echo [4/7] Running Traditional Security - Attack 3 (Sniffing)...
+echo [4/10] Running Traditional Security - Attack 3 (Sniffing)...
 ./run -c TraditionalSecurity_Attack3_Sniffing -r 1
 if exist "results/TraditionalSecurity_Attack3_Sniffing-0.vec" (
     echo    ✓ Traditional Security Sniffing Attack completed
@@ -47,12 +47,36 @@ if exist "results/TraditionalSecurity_Attack3_Sniffing-0.vec" (
     echo    ✗ Traditional Security Sniffing Attack failed
 )
 
+echo [5/10] Running Traditional Security - Attack 4 (Eavesdropping)...
+./run -c TraditionalSecurity_Attack4_Eavesdropping -r 1
+if exist "results/TraditionalSecurity_Attack4_Eavesdropping-0.vec" (
+    echo    ✓ Traditional Security Eavesdropping Attack completed
+) else (
+    echo    ✗ Traditional Security Eavesdropping Attack failed
+)
+
+echo [6/10] Running Traditional Security - Attack 5 (MITM)...
+./run -c TraditionalSecurity_Attack5_MITM -r 1
+if exist "results/TraditionalSecurity_Attack5_MITM-0.vec" (
+    echo    ✓ Traditional Security MITM Attack completed
+) else (
+    echo    ✗ Traditional Security MITM Attack failed
+)
+
+echo [7/10] Running Traditional Security - Attack 6 (Replay)...
+./run -c TraditionalSecurity_Attack6_Replay -r 1
+if exist "results/TraditionalSecurity_Attack6_Replay-0.vec" (
+    echo    ✓ Traditional Security Replay Attack completed
+) else (
+    echo    ✗ Traditional Security Replay Attack failed
+)
+
 echo.
 echo Starting Blockchain Security Attack Scenarios...
 echo.
 
 REM Blockchain Security Scenarios
-echo [5/7] Running Blockchain Security - No Attack (Baseline)...
+echo [8/14] Running Blockchain Security - No Attack (Baseline)...
 ./run -c BlockchainSecurity_NoAttack -r 1
 if exist "results/BlockchainSecurity_NoAttack-0.vec" (
     echo    ✓ Blockchain Security Baseline completed
@@ -60,7 +84,7 @@ if exist "results/BlockchainSecurity_NoAttack-0.vec" (
     echo    ✗ Blockchain Security Baseline failed
 )
 
-echo [6/7] Running Blockchain Security - Attack 1 (UDP Flood)...
+echo [9/14] Running Blockchain Security - Attack 1 (UDP Flood)...
 ./run -c BlockchainSecurity_Attack1_Flood -r 1
 if exist "results/BlockchainSecurity_Attack1_Flood-0.vec" (
     echo    ✓ Blockchain Security Flood Attack completed
@@ -68,7 +92,7 @@ if exist "results/BlockchainSecurity_Attack1_Flood-0.vec" (
     echo    ✗ Blockchain Security Flood Attack failed
 )
 
-echo [7/7] Running Blockchain Security - Attack 2 (Spoofing)...
+echo [10/14] Running Blockchain Security - Attack 2 (Spoofing)...
 ./run -c BlockchainSecurity_Attack2_Spoofing -r 1
 if exist "results/BlockchainSecurity_Attack2_Spoofing-0.vec" (
     echo    ✓ Blockchain Security Spoofing Attack completed
@@ -76,12 +100,36 @@ if exist "results/BlockchainSecurity_Attack2_Spoofing-0.vec" (
     echo    ✗ Blockchain Security Spoofing Attack failed
 )
 
-echo [8/8] Running Blockchain Security - Attack 3 (Sniffing)...
+echo [11/14] Running Blockchain Security - Attack 3 (Sniffing)...
 ./run -c BlockchainSecurity_Attack3_Sniffing -r 1
 if exist "results/BlockchainSecurity_Attack3_Sniffing-0.vec" (
     echo    ✓ Blockchain Security Sniffing Attack completed
 ) else (
     echo    ✗ Blockchain Security Sniffing Attack failed
+)
+
+echo [12/14] Running Blockchain Security - Attack 4 (Eavesdropping)...
+./run -c BlockchainSecurity_Attack4_Eavesdropping -r 1
+if exist "results/BlockchainSecurity_Attack4_Eavesdropping-0.vec" (
+    echo    ✓ Blockchain Security Eavesdropping Attack completed
+) else (
+    echo    ✗ Blockchain Security Eavesdropping Attack failed
+)
+
+echo [13/14] Running Blockchain Security - Attack 5 (MITM)...
+./run -c BlockchainSecurity_Attack5_MITM -r 1
+if exist "results/BlockchainSecurity_Attack5_MITM-0.vec" (
+    echo    ✓ Blockchain Security MITM Attack completed
+) else (
+    echo    ✗ Blockchain Security MITM Attack failed
+)
+
+echo [14/14] Running Blockchain Security - Attack 6 (Replay)...
+./run -c BlockchainSecurity_Attack6_Replay -r 1
+if exist "results/BlockchainSecurity_Attack6_Replay-0.vec" (
+    echo    ✓ Blockchain Security Replay Attack completed
+) else (
+    echo    ✗ Blockchain Security Replay Attack failed
 )
 
 echo.
@@ -90,9 +138,9 @@ echo All Attack Scenarios Completed!
 echo ================================================================
 echo.
 echo Results saved in 'results/' directory:
-echo   - Traditional Security: 4 scenarios (baseline + 3 attacks)
-echo   - Blockchain Security: 4 scenarios (baseline + 3 attacks)
-echo   - Total: 8 simulation runs
+echo   - Traditional Security: 7 scenarios (baseline + 6 attacks)
+echo   - Blockchain Security: 7 scenarios (baseline + 6 attacks)
+echo   - Total: 14 simulation runs
 echo.
 echo To analyze results, run:
 echo   python analyze_results.py --results-dir results

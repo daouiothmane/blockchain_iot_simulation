@@ -32,12 +32,30 @@ private:
     bool passiveSniffing;
     bool activeSniffing;
     
+    // Eavesdropping configuration
+    std::string eavesdroppingTarget;
+    double eavesdroppingInterval;
+    
+    // MITM configuration
+    std::string mitmTarget;
+    bool mitmInterception;
+    bool mitmModification;
+    bool mitmRelay;
+    
+    // Replay configuration
+    double replayDelay;
+    int replayCount;
+    std::string replayTarget;
+    
     // State variables
     bool attackActive;
     cMessage* attackTimer;
     cMessage* floodTimer;
     cMessage* spoofingTimer;
     cMessage* sniffingTimer;
+    cMessage* eavesdroppingTimer;
+    cMessage* mitmTimer;
+    cMessage* replayTimer;
     
     // Attack statistics
     cOutVector attackSuccessRate;
@@ -58,6 +76,20 @@ private:
     std::vector<IoTData*> interceptedData;
     int sniffedPackets;
     
+    // Eavesdropping state
+    std::vector<IoTData*> eavesdroppedData;
+    int eavesdroppedPackets;
+    
+    // MITM state
+    std::vector<IoTData*> mitmInterceptedData;
+    std::vector<IoTData*> mitmModifiedData;
+    int mitmPacketsIntercepted;
+    int mitmPacketsModified;
+    
+    // Replay state
+    std::vector<IoTData*> replayedData;
+    int replayedPackets;
+    
     // Random number generation
     std::mt19937 rng;
     std::uniform_real_distribution<double> attackDistribution;
@@ -66,6 +98,9 @@ private:
     void launchUDPFlood();
     void launchSpoofingAttack();
     void launchSniffingAttack();
+    void launchEavesdroppingAttack();
+    void launchMITMAttack();
+    void launchReplayAttack();
     void launchCombinedAttack();
     
     // Attack utilities
@@ -79,6 +114,9 @@ private:
     void handleFloodTimer();
     void handleSpoofingTimer();
     void handleSniffingTimer();
+    void handleEavesdroppingTimer();
+    void handleMITMTimer();
+    void handleReplayTimer();
     void handleMessage(cMessage* msg) override;
     
 public:

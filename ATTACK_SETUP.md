@@ -9,12 +9,18 @@ This guide explains how to run the 3 attack scenarios for both Traditional and B
 2. **Attack 1** - UDP Flood Attack (1500 packets/s)
 3. **Attack 2** - Spoofing Attack (impersonating sensor1)
 4. **Attack 3** - Sniffing Attack (passive + active)
+5. **Attack 4** - Eavesdropping Attack (targeting sensor data)
+6. **Attack 5** - Man-in-the-Middle Attack (intercepting gateway)
+7. **Attack 6** - Replay Attack (replaying sensor1 packets)
 
 ### **Blockchain Security Scenarios:**
 1. **Baseline** - No attacks (25 sensors)
 2. **Attack 1** - UDP Flood Attack (1500 packets/s)
 3. **Attack 2** - Spoofing Attack (impersonating sensor1)
 4. **Attack 3** - Sniffing Attack (passive + active)
+5. **Attack 4** - Eavesdropping Attack (targeting sensor data)
+6. **Attack 5** - Man-in-the-Middle Attack (intercepting gateway)
+7. **Attack 6** - Replay Attack (replaying sensor1 packets)
 
 ## 🚀 Quick Start
 
@@ -62,6 +68,24 @@ python analyze_attacks.py --results-dir results
 - **Duration**: 200 seconds
 - **Purpose**: Test data confidentiality
 
+### **Attack 4: Eavesdropping** (Literature-based)
+- **Target**: Sensor data
+- **Interval**: Every 2 seconds
+- **Type**: Passive interception
+- **Purpose**: Test data privacy and confidentiality
+
+### **Attack 5: Man-in-the-Middle** (Literature-based)
+- **Target**: Gateway communications
+- **Type**: Intercept, modify, and relay packets
+- **Duration**: 200 seconds
+- **Purpose**: Test communication integrity
+
+### **Attack 6: Replay** (Literature-based)
+- **Target**: sensor1 packets
+- **Delay**: 10 seconds before replay
+- **Count**: 5 replay attempts
+- **Purpose**: Test authentication and freshness
+
 ## 📈 Expected Results
 
 Based on the thesis findings:
@@ -92,12 +116,18 @@ If you want to run scenarios individually:
 ./run -c TraditionalSecurity_Attack1_Flood
 ./run -c TraditionalSecurity_Attack2_Spoofing
 ./run -c TraditionalSecurity_Attack3_Sniffing
+./run -c TraditionalSecurity_Attack4_Eavesdropping
+./run -c TraditionalSecurity_Attack5_MITM
+./run -c TraditionalSecurity_Attack6_Replay
 
 # Blockchain Security
 ./run -c BlockchainSecurity_NoAttack
 ./run -c BlockchainSecurity_Attack1_Flood
 ./run -c BlockchainSecurity_Attack2_Spoofing
 ./run -c BlockchainSecurity_Attack3_Sniffing
+./run -c BlockchainSecurity_Attack4_Eavesdropping
+./run -c BlockchainSecurity_Attack5_MITM
+./run -c BlockchainSecurity_Attack6_Replay
 ```
 
 ## 📁 Output Files
